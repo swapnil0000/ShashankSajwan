@@ -9,28 +9,33 @@ import DailyFeed, { FeedItem, useFeed } from '../../components/ui/DailyFeed';
 import { stagger, staggerItem } from '../../components/ui/Motion';
 import IconTile from '../../components/ui/IconTile';
 import { useApp } from '../../context/AppContext';
+import { useMcqCounts } from '../../lib/mcq';
 
 // The Resources section: daily-updated material, each managed from the admin panel.
 export const RESOURCE_SECTIONS = [
   { key: 'feed_newspaper', to: '/newspaper', icon: '📰', label: 'Daily Newspaper Notes', desc: 'Every day’s newspaper analysis' },
   { key: 'feed_ca', to: '/resources/current-affairs', icon: '🌏', label: 'Current Affairs', desc: 'Daily current affairs for Prelims & Mains' },
-  { key: 'feed_mcq', to: '/resources/ncert-mcqs', icon: '✅', label: 'NCERT MCQs', desc: 'Daily NCERT-based practice questions' },
+  { key: 'feed_mcq', to: '/resources/ncert-mcqs', icon: '✅', label: 'NCERT MCQs', desc: 'Class 6–12, book-wise practice with instant answers', quiz: true },
   { key: 'feed_pyq', to: '/resources/pyqs', icon: '🎯', label: 'PYQs', desc: 'Previous year questions with analysis' },
 ];
 
 const SectionCard = ({ s }) => {
   const { items } = useFeed(s.key);
+  const mcqCounts = useMcqCounts();
   const latest = items[0];
+  const quizTotal = s.quiz ? Object.values(mcqCounts).reduce((a, b) => a + b, 0) : 0;
   return (
     <motion.div variants={staggerItem} style={{ height: '100%' }}>
       <ButtonBase component={Link} to={s.to} sx={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', textAlign: 'left', p: 2.5, borderRadius: '22px', bgcolor: 'background.paper', border: 1, borderColor: 'divider', transition: 'transform .2s, border-color .2s', '&:hover': { transform: 'translateY(-3px)', borderColor: 'primary.main' } }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <IconTile icon={s.icon} size={52} />
-          {latest && <Typography variant="caption" sx={{ fontWeight: 800, color: 'secondary.main' }}>{items.length} posts</Typography>}
+          {s.quiz
+            ? quizTotal > 0 && <Typography variant="caption" sx={{ fontWeight: 800, color: 'secondary.main' }}>{quizTotal} Qs</Typography>
+            : latest && <Typography variant="caption" sx={{ fontWeight: 800, color: 'secondary.main' }}>{items.length} posts</Typography>}
         </Stack>
         <Typography variant="h6" sx={{ mt: 1.5 }}>{s.label}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{s.desc}</Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ mt: 1.5 }} noWrap>{latest ? `Latest: ${latest.title || latest.date}` : 'Starting soon'}</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ mt: 1.5 }} noWrap>{s.quiz ? 'Choose class → subject → book' : latest ? `Latest: ${latest.title || latest.date}` : 'Starting soon'}</Typography>
         <Stack direction="row" alignItems="center" gap={0.5} sx={{ mt: 1, color: 'primary.main', fontWeight: 700, fontSize: 14 }}>Open <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} /></Stack>
       </ButtonBase>
     </motion.div>
@@ -76,7 +81,6 @@ const Resources = () => {
 };
 
 export const CurrentAffairs = () => <DailyFeed feedKey="feed_ca" eyebrow="Current Affairs" />;
-export const NcertMcqs = () => <DailyFeed feedKey="feed_mcq" eyebrow="NCERT MCQs" archives={[{ to: '/ncert', label: 'NCERT books (PDF)', sub: 'Class 6–12, subject-wise' }]} />;
 export const PyqFeed = () => <DailyFeed feedKey="feed_pyq" eyebrow="PYQs" archives={[{ to: '/pyqs', label: 'PYQ papers (PDF)', sub: 'Prelims & Mains' }]} />;
 const NEWSPAPER_ARCHIVES = [
   { to: '/newspaper/2026', label: 'Newspaper Notes 2026', sub: 'From November 2026' },

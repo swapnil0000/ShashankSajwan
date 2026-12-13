@@ -87,6 +87,8 @@ export const contentDefaults = {
   feed_newspaper: { title: 'Daily Newspaper', accent: 'Notes', subtitle: 'The Hindu & Indian Express analysis for UPSC — posted every day.', items: [] },
   feed_ca: { title: 'Current', accent: 'Affairs', subtitle: 'Daily current affairs for Prelims & Mains.', items: [] },
   feed_mcq: { title: 'NCERT', accent: 'MCQs', subtitle: 'Daily NCERT-based practice questions.', items: [] },
+  // NCERT MCQ quiz: number of questions per book (kept up to date by Admin → NCERT MCQs).
+  mcqIndex: { counts: {} },
   feed_pyq: { title: 'Previous Year', accent: 'Questions', subtitle: 'UPSC PYQs with analysis.', items: [] },
   home: {
     sections: HOME_SECTIONS.map((s) => ({ id: s.id, visible: true })),

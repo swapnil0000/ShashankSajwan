@@ -16,11 +16,12 @@ import { contentDefaults } from '../data/content';
 import { ADMIN_EMAILS, OWNER_EMAILS, db } from '../lib/firebase';
 import { adminGroups, allBlocks } from './schemas';
 import { AutoSaveContext, Fields } from './FieldEditor';
+import McqAdmin from './McqAdmin';
 
 // Where each block shows up on the live site (for the "View" button).
 const previewPath = (key) => {
   if (key.startsWith('resource_')) return { ncert: '/ncert', pyqs: '/pyqs', syllabus: '/syllabus', general: '/general', optional: '/optional' }[key.slice(9)];
-  return { site: '/', home: '/', about: '/about', contact: '/contact', faqs: '/faqs', batch: '/courses', texts: '/', policy_privacy: '/private', policy_terms: '/terms', policy_refund: '/refund', carousel: '/', popups: '/', feed_newspaper: '/newspaper', feed_ca: '/resources/current-affairs', feed_mcq: '/resources/ncert-mcqs', feed_pyq: '/resources/pyqs', studySections: '/study', books: '/books', videos: '/videos' }[key];
+  return { site: '/', home: '/', about: '/about', contact: '/contact', faqs: '/faqs', batch: '/courses', texts: '/', policy_privacy: '/private', policy_terms: '/terms', policy_refund: '/refund', carousel: '/', popups: '/', feed_newspaper: '/newspaper', feed_ca: '/resources/current-affairs', feed_pyq: '/resources/pyqs', studySections: '/study', books: '/books', videos: '/videos' }[key];
 };
 
 const Sidebar = ({ onPick }) => {
@@ -36,6 +37,7 @@ const Sidebar = ({ onPick }) => {
       <ButtonBase component={NavLink} to="/admin/users" onClick={onPick} sx={navSx}>👥 Users</ButtonBase>
       <ButtonBase component={NavLink} to="/admin/leads" onClick={onPick} sx={navSx}>📞 Batch leads</ButtonBase>
       <ButtonBase component={NavLink} to="/admin/admins" onClick={onPick} sx={navSx}>🔐 Admins</ButtonBase>
+      <ButtonBase component={NavLink} to="/admin/mcqs" onClick={onPick} sx={navSx}>✅ NCERT MCQs</ButtonBase>
       {adminGroups.map((g) => {
         const blocks = g.blocks.filter((b) => b.label.toLowerCase().includes(q.toLowerCase()));
         if (!blocks.length) return null;
@@ -371,6 +373,7 @@ const AdminApp = () => {
             <Route path="users" element={<Users />} />
             <Route path="leads" element={<Leads />} />
             <Route path="admins" element={<Admins />} />
+            <Route path="mcqs" element={<McqAdmin />} />
             <Route path="edit/:key" element={<BlockEditor />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
