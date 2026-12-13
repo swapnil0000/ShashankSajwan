@@ -28,7 +28,9 @@ import Batch from './pages/Batch/Batch';
 import PolicyPage from './pages/Policy/PolicyPage';
 import FileViewer from './pages/File/FileViewer';
 import PopupManager from './components/PopupManager';
-import Resources, { CurrentAffairs, NcertMcqs, Newspaper, Newspaper2026, PyqFeed } from './pages/Resources/Resources';
+import Resources, { CurrentAffairs, Newspaper, Newspaper2026, PyqFeed } from './pages/Resources/Resources';
+import McqHome from './pages/Mcq/McqHome';
+import McqBook from './pages/Mcq/McqBook';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
@@ -45,7 +47,7 @@ const routes = [
   ['/faqs', FAQs], ['/syllabus', Syllabus], ['/pyqs', Pyqs], ['/general', General],
   ['/optional', Optional], ['/books', BookPage],
   ['/courses', Batch], ['/batch', Batch],
-  ['/resources', Resources], ['/resources/current-affairs', CurrentAffairs], ['/resources/ncert-mcqs', NcertMcqs],
+  ['/resources', Resources], ['/resources/current-affairs', CurrentAffairs], ['/resources/ncert-mcqs', McqHome], ['/resources/ncert-mcqs/:bookId', McqBook],
   ['/resources/pyqs', PyqFeed], ['/newspaper', Newspaper], ['/newspaper/2026', Newspaper2026],
 ];
 const legacyRoutes = [['/payment', Payment]];

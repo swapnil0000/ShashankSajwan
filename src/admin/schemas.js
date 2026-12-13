@@ -36,6 +36,7 @@ const humanize = (k) => k.replace(/([A-Z0-9])/g, ' $1').replace(/^./, (c) => c.t
 const TEXT_GROUPS = [
   ['Menu & general', ['home', 'resources', 'newspaper', 'study', 'pyqs', 'books', 'more', 'videos', 'about', 'contact', 'faqs', 'searchPlaceholder', 'viewAll', 'open', 'all', 'saved', 'noResults', 'continueReading']],
   ['Home page', ['offersEyebrow', 'offersEnquire', 'offersEnquireLong', 'offersDetails', 'chooserTitle', 'chooserSub', 'startStudying', 'exploreBooks', 'heroPillNew', 'heroPillSoon', 'days', 'hrs', 'mins', 'tentative', 'tileNews', 'tileNewsSub', 'tileNewsToday', 'tileCA', 'tileCASub', 'tileMcq', 'tileMcqSub', 'tileBatchSoon', 'updatesTitle', 'updatesAccent', 'allResources', 'whatStudy', 'ourBooks', 'booksSub', 'keyFeatures', 'directorPen', 'batchSoonButton', 'batchLiveButton', 'joshBadge', 'joshFeatured', 'joshTitle', 'joshAccent', 'joshSub', 'watchOnYoutube', 'mostViewed', 'videosSub']],
+  ['NCERT MCQs', ['mcqTitle', 'mcqAccent', 'mcqSub', 'mcqChooseClass', 'mcqChooseSubject', 'mcqChooseBook', 'mcqHowTo', 'mcqStart', 'mcqCorrect', 'mcqIncorrect', 'mcqNext', 'mcqSeeResult', 'mcqDoneTitle']],
   ['Batch banner (bottom of pages)', ['promoSoonTitle', 'promoLiveTitle', 'promoSoonButton', 'promoLiveButton']],
   ['Books page', ['booksBadge', 'booksTitle', 'booksAccent', 'booksHeroSub', 'booksStat2', 'booksStat2Label', 'booksStat3', 'booksStat3Label', 'buyCombo', 'watchTrailer', 'chooseTitle', 'chooseAccent', 'chooseSub', 'buyNow', 'comboStripText']],
   ['Other pages', ['studyHub', 'studyHubSub', 'resourcesTitle', 'resourcesAccent', 'resourcesSub', 'videosTitle', 'videosAccent', 'videosPageSub', 'faqTitle', 'faqAccent', 'faqSub', 'contactTitle', 'contactAccent', 'contactSocialTitle', 'contactSocialText']],
@@ -110,7 +111,6 @@ export const adminGroups = [
     blocks: [
       { key: 'feed_newspaper', label: 'Newspaper Notes (daily)', icon: '📰', desc: 'Post today’s newspaper notes PDF', fields: feedFields },
       { key: 'feed_ca', label: 'Current Affairs', icon: '🌏', desc: 'Daily current affairs posts', fields: feedFields },
-      { key: 'feed_mcq', label: 'NCERT MCQs', icon: '✅', desc: 'Daily NCERT MCQ sets', fields: feedFields },
       { key: 'feed_pyq', label: 'PYQs', icon: '🎯', desc: 'PYQ posts with analysis', fields: feedFields },
     ],
   },
