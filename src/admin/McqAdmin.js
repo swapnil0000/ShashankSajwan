@@ -17,10 +17,18 @@ import {
 const fileName = (b) => `ncert-mcq-class${b.cls}-${b.subjectSlug}-${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
 
 // The questions a book has right now: the uploaded bank, else the built-in one.
+// If Firestore refuses (rules not published yet), still hand back the built-in bank / template.
+const RULES_HINT = 'Firebase blocked this (permission denied). Publish the latest firestore.rules: Firebase Console → Firestore Database → Rules → paste → Publish.';
 const currentQuestions = async (bookId) => {
-  const snap = await getDoc(doc(db, 'mcq_books', bookId));
-  return snap.exists() ? { questions: snap.data().questions || [], uploaded: true } : { questions: await loadBuiltIn(bookId), uploaded: false };
+  try {
+    const snap = await getDoc(doc(db, 'mcq_books', bookId));
+    if (snap.exists()) return { questions: snap.data().questions || [], uploaded: true };
+  } catch (e) {
+    return { questions: await loadBuiltIn(bookId), uploaded: false, error: e };
+  }
+  return { questions: await loadBuiltIn(bookId), uploaded: false };
 };
+const errText = (e) => (e?.code === 'permission-denied' ? RULES_HINT : e?.message || String(e));
 
 // Admin → NCERT MCQs: every class / subject / book with its question count;
 // download a book as CSV, fill it in Excel, upload it back.
@@ -29,7 +37,10 @@ const McqAdmin = () => {
   const counts = useMcqCounts();
   const [cls, setCls] = useState('6');
   const [busy, setBusy] = useState('');
-  const [msg, setMsg] = useState(null); // { severity, text }
+  const [msg, setMsgRaw] = useState(null); // { severity, text }
+  const [saveError, setSaveError] = useState('');
+  // Messages show at the top of the page, so bring them into view.
+  const setMsg = (m) => { setMsgRaw(m); if (m) window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const [preview, setPreview] = useState(null); // { book, questions, errors, warnings, fileName }
   const fileInput = useRef(null);
   const uploadFor = useRef(null);
@@ -40,9 +51,10 @@ const McqAdmin = () => {
   const download = async (b) => {
     setBusy(b.id);
     try {
-      const { questions } = await currentQuestions(b.id);
+      const { questions, error } = await currentQuestions(b.id);
       downloadText(fileName(b), toCsv(questions.length ? questions : TEMPLATE_ROWS));
-    } catch (e) { setMsg({ severity: 'error', text: e.message }); }
+      if (error) setMsg({ severity: 'warning', text: `Downloaded ${questions.length ? 'the built-in questions' : 'the template'}, but could not check for uploaded questions. ${errText(error)}` });
+    } catch (e) { setMsg({ severity: 'error', text: errText(e) }); }
     setBusy('');
   };
 
@@ -56,8 +68,11 @@ const McqAdmin = () => {
       setMsg({ severity: 'warning', text: 'Excel files (.xlsx) can’t be read directly. In Excel use File → Save As → “CSV UTF-8 (Comma delimited)”, then upload that file.' });
       return;
     }
-    const text = await file.text();
-    setPreview({ book: b, fileName: file.name, ...importCsv(text) });
+    try {
+      const text = await file.text();
+      setSaveError('');
+      setPreview({ book: b, fileName: file.name, ...importCsv(text) });
+    } catch (err) { setMsg({ severity: 'error', text: `Could not read ${file.name}: ${err.message}` }); }
   };
 
   const save = async () => {
@@ -68,7 +83,7 @@ const McqAdmin = () => {
       setMsg({ severity: 'success', text: `Saved ${questions.length} questions for Class ${book.cls} · ${book.title}. They are live on the website now.` });
       setPreview(null);
     } catch (e) {
-      setMsg({ severity: 'error', text: e.code === 'permission-denied' ? 'Permission denied. Publish the latest firestore.rules in Firebase Console → Firestore → Rules.' : e.message });
+      setSaveError(errText(e));
     }
     setBusy('');
   };
@@ -81,7 +96,7 @@ const McqAdmin = () => {
     try {
       await removeMcqBook(b.id, counts);
       setMsg({ severity: 'success', text: `Removed the uploaded questions for ${b.title}.` });
-    } catch (e) { setMsg({ severity: 'error', text: e.message }); }
+    } catch (e) { setMsg({ severity: 'error', text: errText(e) }); }
     setBusy('');
   };
 
@@ -183,6 +198,7 @@ const McqAdmin = () => {
                 {preview.questions.length > 30 && <Typography variant="body2" color="text.secondary">…and {preview.questions.length - 30} more.</Typography>}
               </Stack>
             </DialogContent>
+            {saveError && <Alert severity="error" sx={{ mx: 3, mt: 2, borderRadius: '12px' }}>Not saved. {saveError}</Alert>}
             <DialogActions sx={{ px: 3, py: 2 }}>
               <Button onClick={() => setPreview(null)} disabled={busy === 'save'} color="inherit">Cancel</Button>
               <Button variant="contained" onClick={save} disabled={!preview.questions.length || busy === 'save'} startIcon={busy === 'save' ? <CircularProgress size={16} color="inherit" /> : null}>
